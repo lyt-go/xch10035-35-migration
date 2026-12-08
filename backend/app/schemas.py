@@ -29,3 +29,18 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 铭牌换号迁移/扫码查验等跨模块动作携带的业务上下文（普通状态流转不使用）
+    actor: str | None = None
+    ranger: str | None = None
+    code: str | None = None
+    credential_id: str | None = None
+    credential: dict[str, Any] | None = None
+    at: str | None = None
+    scanned_at: str | None = None
+    item_type: str | None = None
+    stop_after: str | None = None
+    job_id: str | None = None
+    claim_id: str | None = None
+    tree_code: str | None = None
+    install_point: str | None = None
+    strict: bool = False

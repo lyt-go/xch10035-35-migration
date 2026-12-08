@@ -94,5 +94,12 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    context = {
+        key: value
+        for key, value in payload.model_dump().items()
+        if key not in ("action", "remark") and value not in (None, {}, False)
+    }
+    # strict=False 是默认业务语义；保留显式 False 不传入也无妨
+    context.setdefault("strict", payload.strict)
+    entry, message = service.run_action(entry_id, payload.action.strip(), context=context)
     return ActionResult(ok=entry is not None, message=message, entry=entry)

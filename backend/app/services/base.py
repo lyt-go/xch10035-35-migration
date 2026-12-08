@@ -64,9 +64,14 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        context: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
-            result = self._run_action(entry_id, action)
+            result = self._run_action(entry_id, action, context)
         # 跨模块联动：状态变更后触发关联业务（必须在事务外执行，避免嵌套事务锁定）
         if result[0] is not None:
             target = self.ACTION_RULES.get(action)
@@ -75,7 +80,12 @@ class BaseModuleService:
                 orchestrator.on_status_change(self.MODULE, result[0], target)
         return result
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def _run_action(
+        self,
+        entry_id: int,
+        action: str,
+        context: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
